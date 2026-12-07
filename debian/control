@@ -1,7 +1,7 @@
 Source: libximc7
 Priority: extra
 Maintainer: XIMC Labs <8smc4@standa.lt>
-Build-Depends: debhelper (>= 7.0.50~), autotools-dev, doxygen, bison, flex, libfl-dev, libltdl-dev
+Build-Depends: debhelper (>= 7.0.50~), autotools-dev, doxygen, bison, flex, libltdl-dev, libfl-dev, cmake
 Standards-Version: 3.8.4
 Section: libs
 Homepage: http://www.xisupport.com
