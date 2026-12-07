@@ -133,6 +133,7 @@ result_t allocate_memory_for_dev_enum(device_enumeration_opaque_t** dev_enum)
 }
 
 
+#ifdef HAVE_XIWRAPPER
 result_t allocate_memory_for_revealer_1_servers(int number, servers_enumerated_by_revealer_1_t** revealer_1_servers)
 {
 	size_t size = number * sizeof(servers_enumerated_by_revealer_1_t);
@@ -145,6 +146,7 @@ result_t allocate_memory_for_revealer_1_servers(int number, servers_enumerated_b
 	*revealer_1_servers = p_revealer_1_servers;
 	return result_ok;
 }
+#endif
 
 
 result_t allocate_memory_for_ssdp_devices(int number, devices_enumerated_by_ssdp_t** ssdp_devices)
@@ -455,7 +457,7 @@ void determine_adapters(const char* hints, adapters_t* adapters)
 	print_adapters(adapters);
 }
 
-
+#ifdef HAVE_XIWRAPPER
 void discover_using_revealer_1_protocol(void* arg)
 {
 	servers_enumerated_by_revealer_1_t* revealer_1_servers = (servers_enumerated_by_revealer_1_t*)arg;
@@ -473,6 +475,7 @@ void discover_using_revealer_1_protocol(void* arg)
 		log_debug(L"No servers found on adapter '%hs' using Revealer-1 protocol", revealer_1_servers->adapter_info->address);
 	}
 }
+#endif // HAVE_XIWRAPPER
 
 
 void discover_using_ssdp_and_add_as_tcp(void* arg)
@@ -531,6 +534,7 @@ void discover_using_ssdp_and_add_as_tcp(void* arg)
 }
 
 
+#ifdef HAVE_XIWRAPPER
 void discover_using_xinet(void* arg)
 {
 	devices_enumerated_by_xinet_t* xinet_devices = (devices_enumerated_by_xinet_t*)arg;
@@ -569,6 +573,7 @@ void discover_using_xinet(void* arg)
 	free(pbuf);
 	pbuf = NULL;
 }
+#endif
 
 
 result_t enumerate_devices_impl(device_enumeration_opaque_t** device_enumeration, int enumerate_flags, const char* hints)
@@ -661,6 +666,7 @@ result_t enumerate_devices_impl(device_enumeration_opaque_t** device_enumeration
 }
 
 
+#ifdef HAVE_XIWRAPPER
 void free_memory_for_revealer_1_servers(int number, servers_enumerated_by_revealer_1_t* revealer_1_servers)
 {
 	int i;
@@ -670,6 +676,7 @@ void free_memory_for_revealer_1_servers(int number, servers_enumerated_by_reveal
 	free(revealer_1_servers);
 	revealer_1_servers = NULL;
 }
+#endif
 
 
 void free_memory_for_ssdp_devices(int number, devices_enumerated_by_ssdp_t* ssdp_devices)
@@ -702,7 +709,9 @@ void free_memory_for_xinet_devices(int number, devices_enumerated_by_xinet_t* xi
 	int i;
 	for (i = 0; i < number; i++) {
 		if (*(xinet_devices[i].pbuf) != NULL) {
+#ifdef HAVE_XIWRAPPER
 			bindy_free(xinet_devices[i].pbuf);
+#endif
 		}
 		free(xinet_devices[i].pbuf);
 		xinet_devices[i].pbuf = NULL;
@@ -962,7 +971,7 @@ void retrieve_uris_with_prefix(enumerate_devices_directory_callback_t callback, 
 	addresses_with_prefix = NULL;
 }
 
-
+#ifdef HAVE_XIWRAPPER
 void retrieve_xinet_server_addresses(char* addr, adapters_t* adapters, xinet_servers_t* xinet_servers)
 {
 	retrieve_xinet_server_addresses_with_prefix(addr, "", adapters, xinet_servers);
@@ -999,6 +1008,7 @@ void retrieve_xinet_server_addresses_with_prefix(char* addr, const char* prefix,
 	addresses_with_prefix = NULL;
 	free_memory_for_string_array(number_of_servers, server_addresses);
 }
+#endif // HAVE_XIWRAPPER
 
 
 void run_device_check_in_threads(device_enumeration_opaque_t* dev_enum)
@@ -1057,6 +1067,7 @@ void run_device_check_in_threads(device_enumeration_opaque_t* dev_enum)
 }
 
 
+#ifdef HAVE_XIWRAPPER
 void run_revealer_1_search_on_adapters_in_threads(adapters_t* adapters, xinet_servers_t* xinet_servers)
 {
 	log_info(L"Start searching for xinet servers using Revealer-1 protocol...");
@@ -1091,6 +1102,7 @@ void run_revealer_1_search_on_adapters_in_threads(adapters_t* adapters, xinet_se
 	free_memory_for_revealer_1_servers(adapters->number_of_adapters, revealer_1_servers);
 	log_info(L"Searching for xinet servers using Revealer-1 protocol completed");
 }
+#endif // HAVE_XIWRAPPER
 
 
 void run_ssdp_and_xinet_search_in_threads(array_of_devices_enumerated_by_ssdp_t* array_of_ssdp_devices, array_of_devices_enumerated_by_xinet_t* array_of_xinet_devices)
@@ -1120,6 +1132,7 @@ void run_ssdp_search_on_adapters_in_threads(void* arg)
 
 void run_wrapper_for_xinet_search_on_adapters_in_threads(void* arg)
 {
+#ifdef HAVE_XIWRAPPER
 	array_of_devices_enumerated_by_xinet_t* array_of_xinet_devices = (array_of_devices_enumerated_by_xinet_t*)arg;
 	if (!array_of_xinet_devices || array_of_xinet_devices->count == 0) {
 		log_info(L"There are no xinet servers to search for devices on them using xinet");
@@ -1134,9 +1147,13 @@ void run_wrapper_for_xinet_search_on_adapters_in_threads(void* arg)
 	mutex_lock(mutex); // blocks this thread until enumerate controller thread unlocks the mutex after a timeout
 	mutex_unlock(mutex);
 	mutex_close(mutex);
+#else
+	(void)0;
+#endif
 }
 
 
+#ifdef HAVE_XIWRAPPER
 XIMC_RETTYPE XIMC_CALLCONV run_xinet_search_on_adapters_in_threads(void* arg)
 {
 	array_of_devices_enumerated_by_xinet_t* array_of_xinet_devices = (array_of_devices_enumerated_by_xinet_t*)arg;
@@ -1155,6 +1172,7 @@ XIMC_RETTYPE XIMC_CALLCONV run_xinet_search_on_adapters_in_threads(void* arg)
 	unlock_xinet_data();
 	return (XIMC_RETTYPE)0;
 }
+#endif
 
 
 void store_device_name(char* name, void* arg, int connected_via_usb)

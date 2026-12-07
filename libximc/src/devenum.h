@@ -155,6 +155,7 @@ typedef struct {
 	mutex_t* mutex;                               // mutex
 } array_of_devices_enumerated_by_xinet_t;
 
+#ifdef HAVE_XIWRAPPER
 /**
  * The structure with adapter and array of servers found on this adapter using Revealer-1 protocol.
  */
@@ -162,6 +163,7 @@ typedef struct {
 	adapter_info_t* adapter_info;  // information about the adapter on which server was found using the Revealer-1 protocol
 	Revealer1Addresses* addresses; // pointer to a structure with an array of xinet servers
 } servers_enumerated_by_revealer_1_t;
+#endif // HAVE_XIWRAPPER
 
 /**
 * The structure with adapter and xinet server address found on this adapter using Revealer-1 protocol.
@@ -219,6 +221,7 @@ void add_server_to_xinet_servers_struct(char* server_address, adapter_info_t* ad
  */
 result_t allocate_memory_for_dev_enum(device_enumeration_opaque_t** dev_enum);
 
+#ifdef HAVE_XIWRAPPER
 /**
  * The function allocates memory for an array of structures servers_enumerated_by_revealer_1_t.
  * @param[in] number Number of elements in the array.
@@ -226,6 +229,7 @@ result_t allocate_memory_for_dev_enum(device_enumeration_opaque_t** dev_enum);
  * \return result_ok if memory is allocated, otherwise result_error.
  */
 result_t allocate_memory_for_revealer_1_servers(int number, servers_enumerated_by_revealer_1_t** revealer_1_servers);
+#endif
 
 /**
  * The function allocates memory for an array of structures that will be used to search for devices using SSDP.
@@ -329,12 +333,14 @@ void discover_using_xinet(void* arg);
  */
 result_t enumerate_devices_impl(device_enumeration_opaque_t** device_enumeration, int enumerate_flags, const char* hints);
 
+#ifdef HAVE_XIWRAPPER
 /**
  * The function frees the memory allocated for the array of structures servers_enumerated_by_revealer_1_t.
  * @param[in] number Number of elements in the array.
  * @param[out] revealer_1_servers Pointer to array.
  */
 void free_memory_for_revealer_1_servers(int number, servers_enumerated_by_revealer_1_t* revealer_1_servers);
+#endif
 
 /**
  * The function frees the memory allocated for the array of structures for searching devices using SSDP.
