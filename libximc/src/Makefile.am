@@ -14,6 +14,7 @@ else
 DEP_EXT = $(SHARED_EXT)
 endif
 
+if HAVE_XIWRAPPER
 install-exec-local:
 	mkdir -p "$(DESTDIR)$(libdir)"
 	cp -Ra $(XIWRAPPER_PATH)/libbindy$(DEP_EXT) "$(DESTDIR)$(libdir)"
@@ -22,6 +23,7 @@ install-exec-local:
 uninstall-local:
 	rm -f "$(DESTDIR)$(libdir)"/libbindy$(DEP_EXT)
 	rm -f "$(DESTDIR)$(libdir)"/libxiwrapper$(DEP_EXT)
+endif
 
 # the sources to add to the library and to add to the distribution
 libximc_la_SOURCES = \
