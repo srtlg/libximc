@@ -1107,7 +1107,6 @@ result_t open_port_net(device_metadata_t *metadata, const char* host, const char
  */
 result_t open_port (device_metadata_t *metadata, const char* name)
 {
-#ifdef HAVE_XIWRAPPER
 	char uri_scheme[1024], uri_host[1024], uri_path[1024], decoded_path[1024],
 		 uri_paramname[1024], uri_paramvalue[1024],
 		 abs_path[1024], *tmp, *serial;
@@ -1143,7 +1142,12 @@ result_t open_port (device_metadata_t *metadata, const char* name)
 	}
 	else if (!portable_strcasecmp(uri_scheme, "xi-net"))
 	{
+#ifdef HAVE_XIWRAPPER
 		return open_port_net( metadata, uri_host, decoded_path );
+#else
+		log_error( L"network device support is not built" );
+		return result_error;
+#endif
 	}
 	else if (!portable_strcasecmp(uri_scheme, "xi-emu"))
 	{
@@ -1174,10 +1178,6 @@ result_t open_port (device_metadata_t *metadata, const char* name)
 		log_error( L"unknown device type" );
 		return result_error;
 	}
-#else
-	log_error( L"network device support is not built" );
-	return result_error;
-#endif
 }
 
 result_t close_port (device_metadata_t *metadata)
